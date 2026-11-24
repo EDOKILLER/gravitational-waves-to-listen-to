@@ -1,0 +1,75 @@
+ONDE GRAVITAZIONALI DA ASCOLTARE 1.3
+© 2026 Edoardo Battistel
+
+COSA FA
+Il 14 settembre 2015 i due rivelatori LIGO hanno «sentito» per la prima volta lo spazio-tempo
+vibrare: due buchi neri di circa 30 masse solari ciascuno si erano fusi a più di un miliardo di
+anni luce. Da allora LIGO, Virgo e KAGRA hanno registrato centinaia di eventi, e i dati sono
+pubblici sul sito GWOSC (gwosc.org).
+
+Questo programma rifà l'analisi con i dati veri:
+ 1. Scegli un evento dall'elenco (il catalogo GWTC di GWOSC, aggiornato da solo).
+ 2. Il programma scarica 32 secondi di dati di ogni rivelatore (Hanford H1, Livingston L1,
+    Virgo V1): circa 1,3 MB ciascuno; poi restano in ~/.cache/onde_gravitazionali.
+ 3. Misura il rumore di ogni rivelatore (spettro ASD) e «sbianca» i dati: tutte le
+    frequenze diventano ugualmente rumorose, e il segnale viene a galla.
+ 4. Se nei dati c'è un disturbo strumentale fortissimo (come quello di Livingston 1 s prima
+    di GW170817) lo cancella ("gating").
+ 5. Disegna la mappa tempo-frequenza: il «chirp», la nota che sale fino alla fusione.
+ 6. Cerca il segnale con migliaia di forme d'onda teoriche (filtro adattato, "matched
+    filter"): le forme d'onda sono quelle di LIGO e Virgo (lalsimulation, IMRPhenomXAS:
+    spirale, fusione e assestamento, con rotazioni allineate). Trova la migliore e ricava:
+      - il rapporto segnale/rumore (SNR) in ogni rivelatore;
+      - la massa di chirp (la combinazione di masse che decide come sale la nota),
+        le due masse, la rotazione efficace χ_eff;
+      - la distanza indicativa (dall'ampiezza, supponendo orientazione media: incerta di un
+        fattore 2 circa) e il redshift;
+      - il ritardo d'arrivo tra i siti e quindi l'anello del cielo da cui arriva l'onda.
+ 7. Confronta tutto con i valori pubblicati da LIGO-Virgo-KAGRA.
+ 8. Prepara i suoni: i dati veri sbiancati del rivelatore migliore, la forma d'onda teorica
+    pulita, e le stesse cose spostate di 300 Hz più in alto (le onde dei buchi neri pesanti
+    stanno tra 30 e 300 Hz: si sentono meglio un po' più acute).
+
+COME SI USA
+ - Elenco a sinistra: «Cerca» filtra per nome, la tendina per tipo (buchi neri, stelle di
+   neutroni, misti). Gli eventi con l'asterisco sono i quattro esempi famosi:
+     GW150914  il primo (due buchi neri, SNR 24)
+     GW170814  il primo visto anche da Virgo (tre rivelatori)
+     GW170817  due stelle di neutroni, con il lampo di raggi gamma e la kilonova
+     GW190521  i buchi neri più pesanti di O3 (150 masse solari alla fine)
+ - «Analizza» (o doppio clic). La ricerca normale esplora le masse di chirp tra metà e il
+   doppio del valore pubblicato (pochi secondi per i buchi neri, 1–2 minuti per le stelle di
+   neutroni). «Ricerca alla cieca» esplora tutte le masse da 0,9 a 180 masse solari senza
+   guardare il catalogo (più lenta: alcuni minuti).
+ - «Grafico»: scheda completa o un solo grafico; i pulsanti sotto il grafico ingrandiscono,
+   spostano e salvano l'immagine.
+ - «Ascolta»: i quattro suoni; «Ferma il suono» per smettere.
+ - «Dimensione testo»: da 100 % a 200 %.
+
+RISULTATI (in inglese)
+In ~/Scrivania/Astronomia/Onde_gravitazionali/<evento>/ (cambiabile con «Cambia cartella…»):
+   <evento>_sheet.pdf / .png       la scheda con tutti i grafici e la tabella di confronto
+   <evento>_results.csv / .json    i numeri
+   <evento>_sound_*.wav            i suoni
+
+LIMITI (onesti)
+ - Si usano solo 32 s di dati: per le stelle di neutroni (segnale lungo minuti) l'SNR esce
+   più basso di quello pubblicato e la massa di chirp resta comunque molto precisa.
+ - La distanza è indicativa: senza sapere orientazione e posizione nel cielo non si può
+   fare meglio con un solo modello.
+ - Le masse sono quelle della forma d'onda migliore, non una stima statistica completa
+   (bayesiana) come quella di LIGO-Virgo; gli intervalli pubblicati sono nella scheda.
+ - La direzione è solo l'anello del ritardo Hanford–Livingston.
+ - Se lalsimulation non c'è (script lanciato con un Python senza lalsuite), il programma
+   usa TaylorF2 scritto a mano: solo la spirale, buono per le stelle di neutroni ma non per
+   i buchi neri pesanti. La scheda lo dice.
+
+RIGA DI COMANDO
+   OndeGravitazionali --analizza GW150914 [GW170817 …] [--alla-cieca] [--cartella DIR]
+   OndeGravitazionali --catalogo
+   OndeGravitazionali --autotest          prove senza rete
+   OndeGravitazionali --diagnostica       lalsimulation, h5py e GWOSC → diagnostica.txt
+
+DATI E RINGRAZIAMENTI
+Dati: Gravitational Wave Open Science Center (GWOSC), LIGO Laboratory, Virgo, KAGRA.
+Forme d'onda: LALSuite (LIGO Scientific Collaboration), software libero.
