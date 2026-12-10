@@ -1,0 +1,29 @@
+Onde gravitazionali da ascoltare 1.0 – autotest – Python 3.14.4
+Forma d'onda: IMRPhenomXAS; h5py: sì
+[ok] lalsimulation presente 
+[ok] massa di chirp ↔ masse 
+[ok] cosmologia: 440 Mpc → z ≈ 0,09 (z = 0.093)
+[ok] ampiezza della forma d'onda (confronto con TaylorF2 a 30 Hz) (rapporto 0.86)
+[ok] disturbo forte eliminato senza lasciare tracce (max 2.0 σ)
+     SIM: preparo i dati
+       ricerca con IMRPhenomXAS su 188 masse di chirp (14.00–56.0 M☉ nel sistema del rivelatore) ...
+       SNR di rete 66.2; massa di chirp (rivelatore) 28.02; distanza ~123 Mpc
+       suoni scritti (4 WAV)
+       scheda PNG/PDF scritta
+[ok] evento simulato: massa di chirp 28,0 → 28.02
+[ok] evento simulato: rapporto di massa libero (vero 0,8, non bloccato a 1) → q = 0.75
+[ok] evento simulato: ritardo L1−H1 −6,9 ms → -6.9 ms
+[ok] evento simulato: SNR di rete > 15 → 66.2
+[ok] scheda PDF e PNG 
+[ok] 4 suoni WAV 
+[ok] CSV e JSON 
+[ok] riassunto italiano 
+[ok] finestra aperta (classe Ondegravitazionali)
+[ok] classe della finestra per l'icona Ondegravitazionali
+[ok] elenco degli eventi 
+[ok] filtro per tipo 
+[ok] tutti i grafici disegnati 
+[ok] pulsanti italiani al posto della barra di matplotlib 
+[ok] finestra chiusa senza errori 
+
+20/20 prove superate.  TUTTO OK

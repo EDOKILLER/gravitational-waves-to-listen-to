@@ -1,0 +1,36 @@
+
+══════ GW150914 ══════
+GW150914: preparo i dati
+  ricerca con IMRPhenomXAS su 162 masse di chirp (15.35–61.4 M☉ nel sistema del rivelatore) ...
+  SNR di rete 23.9; massa di chirp (rivelatore) 31.20; distanza ~359 Mpc
+  suoni scritti (4 WAV)
+  scheda PNG/PDF scritta
+   Evento GW150914 – forma d'onda IMRPhenomXAS – rivelatori H1, L1
+   SNR di rete 23,9 (H1 19,6, L1 13,8); pubblicato 26,0
+   Massa di chirp (sorgente): 28,98 ± 0,28; pubblicata 27,90
+   Masse: 33,3 e 33,3 masse solari; pubblicate 34,6 e 30,0
+   Rotazione efficace χ_eff: -0,02; pubblicata -0,04
+   Distanza indicativa: ~359 Mpc (incerta di un fattore 2 circa); pubblicata 470 Mpc
+   Ritardi tra i siti (correlazione dei dati): L1-H1 -7,3 ms (segno opposto)
+   Ritardi tra i siti (forma d'onda): L1-H1 -7,1 ms
+   Direzione: su un anello a 43° dall'asse Hanford→Livingston
+   (679 forme d'onda provate in 19 s)
+   Scheda: /home/edo/Scrivania/Astronomia/Onde_gravitazionali/GW150914/GW150914_sheet.pdf
+
+══════ GW190521 ══════
+GW190521: preparo i dati
+  ricerca con IMRPhenomXAS su 42 masse di chirp (49.37–197.5 M☉ nel sistema del rivelatore) ...
+  SNR di rete 14.3; massa di chirp (rivelatore) 119.57; distanza ~2748 Mpc
+  suoni scritti (4 WAV)
+  scheda PNG/PDF scritta
+   Evento GW190521 – forma d'onda IMRPhenomXAS – rivelatori H1, L1, V1
+   SNR di rete 14,3 (H1 8,6, L1 11,0, V1 3,2); pubblicato 14,3
+   Massa di chirp (sorgente): 81,04 ± 1,79; pubblicata 63,30
+   Masse: 93,1 e 93,1 masse solari; pubblicate 98,4 e 57,2
+   Rotazione efficace χ_eff: 0,20; pubblicata -0,14
+   Distanza indicativa: ~2748 Mpc (incerta di un fattore 2 circa); pubblicata 3310 Mpc
+   Ritardi tra i siti (correlazione dei dati): L1-H1 6,1 ms (stesso segno)
+   Ritardi tra i siti (forma d'onda): L1-H1 -2,4 ms; V1-H1 -10,9 ms; V1-L1 -8,5 ms
+   Direzione: su un anello a 128° dall'asse Hanford→Livingston
+   (330 forme d'onda provate in 10 s)
+   Scheda: /home/edo/Scrivania/Astronomia/Onde_gravitazionali/GW190521/GW190521_sheet.pdf
