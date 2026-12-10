@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ONDE GRAVITAZIONALI DA ASCOLTARE 1.2
+ONDE GRAVITAZIONALI DA ASCOLTARE 1.3
 ====================================
 © 2026 Edoardo Battistel
 
@@ -102,13 +102,14 @@ def num(v, cifre=1, unita=""):
 
 def descrivi_evento(e):
     """Testo italiano con i valori pubblicati."""
-    righe = [f"{e['nome']} – {NOMI_TIPO.get(M.tipo_evento(e), '?')} – catalogo {e.get('catalog.shortName') or '?'}",
-             f"Masse pubblicate: {num(e.get('mass_1_source'))} e {num(e.get('mass_2_source'))} masse solari; "
-             f"massa di chirp {num(e.get('chirp_mass_source'), 3 if (e.get('chirp_mass_source') or 9) < 3 else 1)}; "
-             f"distanza {num(e.get('luminosity_distance'), 0, ' Mpc')}; SNR {num(e.get('network_matched_filter_snr'))}."]
+    # compatta (1.3): al 200 % la descrizione lunga toglieva tutto lo spazio all'elenco
+    testo = (f"{e['nome']} ({NOMI_TIPO.get(M.tipo_evento(e), '?')}, {e.get('catalog.shortName') or '?'}): "
+             f"masse {num(e.get('mass_1_source'))} + {num(e.get('mass_2_source'))} M☉, "
+             f"chirp {num(e.get('chirp_mass_source'), 3 if (e.get('chirp_mass_source') or 9) < 3 else 1)}, "
+             f"{num(e.get('luminosity_distance'), 0, ' Mpc')}, SNR {num(e.get('network_matched_filter_snr'))}")
     if e.get("final_mass_source"):
-        righe.append(f"Dopo la fusione: un buco nero di {num(e.get('final_mass_source'))} masse solari.")
-    return "\n".join(righe)
+        testo += f"; dopo la fusione {num(e.get('final_mass_source'))} M☉"
+    return testo + "."
 
 
 def intervalli_masse(r, cifre):
@@ -191,9 +192,8 @@ def crea_app(tk, ttk, tkfont):
             self.alla_cieca = tk.BooleanVar(value=False)
             self.grafico = tk.StringVar(value="Scheda completa")
             self.stato = tk.StringVar(value="Carico il catalogo GWOSC…")
-            self.info = tk.StringVar(value="Scegli un evento: il programma scarica 32 secondi di dati veri di LIGO e "
-                                           "Virgo (GWOSC), cerca il segnale con le forme d'onda teoriche, misura "
-                                           "masse e distanza e te lo fa ascoltare. Poi premi «Analizza».")
+            self.info = tk.StringVar(value="Scegli un evento e premi «Analizza»: 32 s di dati veri di LIGO e Virgo, "
+                                           "ricerca del segnale, masse, distanza e suono.")
             self._costruisci()
             self.applica_scala()
             self.protocol("WM_DELETE_WINDOW", self.chiudi)
@@ -445,6 +445,12 @@ def crea_app(tk, ttk, tkfont):
             self.stile.configure("Sash", sashthickness=max(6, int(riga * 0.5)))
             self.option_add("*TCombobox*Listbox.font", "TkTextFont")
             self._larghezze_colonne()
+            # elenco: almeno 3 righe visibili (1.3; al 200 % nella 1.2 si schiacciava a zero)
+            try:
+                self.min_elenco = int(riga * 1.6) + 3 * int(riga * 1.25) + max(14, int(riga * 1.1)) + 10
+                self.albero.master.master.rowconfigure(1, weight=3, minsize=self.min_elenco)
+            except (tk.TclError, AttributeError, TypeError):
+                pass
             self._w_pannelli = 0
             self.after(60, self.sistema_divisione)
 
@@ -553,7 +559,7 @@ def crea_app(tk, ttk, tkfont):
             a = self.figura.add_subplot(111)
             a.text(0.5, 0.5, "Qui compariranno il rumore dei rivelatori, il segnale,\n"
                              "il chirp nel piano tempo-frequenza e la ricerca delle masse",
-                   ha="center", va="center", transform=a.transAxes, color="#555555")
+                   ha="center", va="center", transform=a.transAxes, color="#555555", fontsize=11)
             a.set_axis_off()
             self.tela.draw_idle()
 
@@ -952,6 +958,9 @@ def autotest(con_finestra=True):
                          or b.winfo_rootx() + b.winfo_width() > destra + 1 or b.winfo_height() < 5]
                 controlla(f"pulsanti «Ascolta», PDF e grafico visibili nella finestra {gw}×{gh} (testo 150 %)", not fuori,
                           f"(fuori: {', '.join(fuori)})" if fuori else "")
+                controlla("elenco degli eventi con almeno 3 righe visibili (testo 150 %)",
+                          app.albero.winfo_height() >= int(getattr(app, "min_elenco", 0)) * 0.6,
+                          f"(alto {app.albero.winfo_height()} pixel)")
                 coperti = []
                 for b in [app.b_analizza, app.pulsanti_grafico["home"]] + list(app.b_suoni.values())[:1]:
                     x = b.winfo_rootx() + b.winfo_width() // 2
@@ -969,11 +978,13 @@ def autotest(con_finestra=True):
                     time.sleep(0.05)
                 fondo = app.winfo_rooty() + app.winfo_height()
                 destra = app.winfo_rootx() + app.winfo_width()
+                alto_200 = app.albero.winfo_height()
                 fuori2 = [b.cget("text") for b in list(app.b_suoni.values()) + [app.b_pdf, app.b_guida, app.b_analizza]
                           + list(app.pulsanti_grafico.values())
                           if b.winfo_rooty() + b.winfo_height() > fondo + 1 or b.winfo_rootx() + b.winfo_width() > destra + 1]
                 print(f"[info] con il testo al 200 %: " + ("tutti i pulsanti dentro la finestra" if not fuori2
-                      else "fuori: " + ", ".join(fuori2)), flush=True)
+                      else "fuori: " + ", ".join(fuori2)) + f"; elenco alto {alto_200} pixel (minimo "
+                      f"{getattr(app, 'min_elenco', '?')})", flush=True)
                 app.scala.set("150 %")
                 app.applica_scala()
                 app.update()

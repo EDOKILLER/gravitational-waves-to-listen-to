@@ -1,4 +1,4 @@
-Onde gravitazionali da ascoltare 1.2 – autotest – Python 3.14.4
+Onde gravitazionali da ascoltare 1.3 – autotest – Python 3.14.4
 Forma d'onda: IMRPhenomXAS; h5py: sì
 [ok] lalsimulation presente 
 [ok] massa di chirp ↔ masse 
@@ -25,9 +25,10 @@ Forma d'onda: IMRPhenomXAS; h5py: sì
 [ok] tutti i grafici disegnati 
 [ok] pulsanti italiani al posto della barra di matplotlib 
 [ok] pulsanti «Ascolta», PDF e grafico visibili nella finestra 2703×1486 (testo 150 %) 
+[ok] elenco degli eventi con almeno 3 righe visibili (testo 150 %) (alto 541 pixel)
 [ok] primi pulsanti delle file non coperti (nella 1.1 «Analizza» e «Vista iniziale» sparivano) 
-[info] con il testo al 200 %: tutti i pulsanti dentro la finestra
+[info] con il testo al 200 %: tutti i pulsanti dentro la finestra; elenco alto 394 pixel (minimo 479)
 [ok] colonna «Evento» abbastanza larga 
 [ok] finestra chiusa senza errori 
 
-23/23 prove superate.  TUTTO OK
+24/24 prove superate.  TUTTO OK

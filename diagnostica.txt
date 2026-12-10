@@ -1,8 +1,8 @@
-Onde gravitazionali da ascoltare 1.2 – diagnostica – 20/11/2026 10:45:47 – Python 3.14.4
+Onde gravitazionali da ascoltare 1.3 – diagnostica – 20/11/2026 10:57:24 – Python 3.14.4
 [ok] forme d'onda lalsimulation (0.0 s) IMRPhenomXAS, |h| max 3.57e-20
 [ok] h5py (0.0 s) 3.16.0
-[ok] catalogo GWOSC (3.9 s) 433 eventi
-[ok] file da 32 s di GW150914 (1.5 s) H1 hdf5, L1 hdf5 da https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3
+[ok] catalogo GWOSC (3.4 s) 433 eventi
+[ok] file da 32 s di GW150914 (1.6 s) H1 hdf5, L1 hdf5 da https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3
 [ok] scaricamento dei dati di GW150914 (0.0 s) H1 1016 kB, L1 983 kB
 [ok] lettore audio: pw-play
 
