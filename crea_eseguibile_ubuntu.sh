@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Onde gravitazionali da ascoltare 1.0 – crea l'eseguibile per Ubuntu, lo prova e lo installa
+# Onde gravitazionali da ascoltare 1.1 – crea l'eseguibile per Ubuntu, lo prova e lo installa
 # © 2026 Edoardo Battistel
 #
-# Uso:  cd ~/Claude/Astropy/programma_onde_gravitazionali/versione_1.0
+# Uso:  cd ~/Claude/Astropy/programma_onde_gravitazionali/versione_1.1
 #       bash crea_eseguibile_ubuntu.sh
 # Usa il venv ~/Claude/Astropy/venv_compila (PyInstaller + lalsuite + h5py installati il 19/11),
 # che vede numpy, scipy, matplotlib e Pillow di sistema.

@@ -36,9 +36,9 @@ from scipy import signal as sig
 from scipy.ndimage import maximum_filter1d
 from scipy.optimize import minimize
 
-VERSIONE = "1.0"
+VERSIONE = "1.1"
 FIRMA = "© 2026 Edoardo Battistel"
-UA = "OndeGravitazionali/1.0 (progetto personale di astronomia)"
+UA = "OndeGravitazionali/1.1 (progetto personale di astronomia)"
 GWOSC = "https://gwosc.org"
 TEMPO_MAX = 40
 CACHE = Path(os.environ.get("ONDE_CACHE", Path.home() / ".cache" / "onde_gravitazionali"))
