@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ONDE GRAVITAZIONALI DA ASCOLTARE 1.1
+ONDE GRAVITAZIONALI DA ASCOLTARE 1.2
 ====================================
 © 2026 Edoardo Battistel
 
@@ -166,44 +166,6 @@ def crea_app(tk, ttk, tkfont):
             super().__init__(padre, **kw)
             self.bind("<Configure>", lambda e: self.configure(wraplength=max(50, e.width - 8)))
 
-    class Fila(ttk.Frame):
-        """Fila di comandi che va a capo da sola quando la finestra è stretta (niente pulsanti tagliati)."""
-        def __init__(self, padre, **kw):
-            super().__init__(padre, **kw)
-            self.figli, self.righe, self._larg = [], [], -1
-            self.bind("<Configure>", lambda e: self.disponi())
-
-        def aggiungi(self, w, spazio=6):
-            self.figli.append((w, spazio))
-            self.disponi(forza=True)
-
-        def disponi(self, forza=False):
-            larg = max(self.winfo_width(), 50)
-            if larg == self._larg and not forza:
-                return
-            self._larg = larg
-            gruppi, attuale, x = [], [], 0
-            for w, sp in self.figli:
-                wr = w.winfo_reqwidth() + sp
-                if attuale and x + wr > larg:
-                    gruppi.append(attuale)
-                    attuale, x = [], 0
-                attuale.append((w, sp))
-                x += wr
-            if attuale:
-                gruppi.append(attuale)
-            while len(self.righe) < len(gruppi):
-                self.righe.append(ttk.Frame(self))
-            for i, riga in enumerate(self.righe):
-                if i < len(gruppi):
-                    riga.pack(fill="x", anchor="w")
-                else:
-                    riga.pack_forget()
-            for i, g in enumerate(gruppi):
-                for w, sp in g:
-                    w.pack_forget()
-                    w.pack(in_=self.righe[i], side="left", padx=(0, sp), pady=1)
-
     class App(tk.Tk):
         def __init__(self):
             super().__init__(className=CLASSE)
@@ -257,27 +219,32 @@ def crea_app(tk, ttk, tkfont):
             self.barra_av = ttk.Progressbar(basso, mode="determinate", maximum=1.0)
             self.barra_av.pack(fill="x")
             EtichettaACapo(basso, textvariable=self.stato).pack(fill="x", pady=(2, 2))
-            fila = Fila(basso)
-            fila.pack(fill="x")
-            fila.aggiungi(ttk.Label(fila, text="Ascolta:"))
+            # righe fisse: ogni comando è creato direttamente dentro la sua riga (niente cornici sovrapposte)
+            r1 = ttk.Frame(basso)
+            r1.pack(fill="x")
+            ttk.Label(r1, text="Ascolta:").pack(side="left", padx=(0, 6))
             self.b_suoni = {}
             for chiave, testo in (("dati", "I dati veri"), ("modello", "Il modello pulito"),
                                   ("dati_acuti", "I dati, più acuti"), ("modello_acuto", "Il modello, più acuto")):
-                b = ttk.Button(fila, text=testo, command=lambda k=chiave: self.ascolta(k), state="disabled")
-                fila.aggiungi(b)
+                b = ttk.Button(r1, text=testo, command=lambda k=chiave: self.ascolta(k), state="disabled")
+                b.pack(side="left", padx=(0, 4), pady=1)
                 self.b_suoni[chiave] = b
-            self.b_ferma_suono = ttk.Button(fila, text="Ferma il suono", command=self.ferma_suono, state="disabled")
-            fila.aggiungi(self.b_ferma_suono, 18)
-            self.b_pdf = ttk.Button(fila, text="Apri la scheda PDF", command=self.apri_pdf, state="disabled")
-            self.b_cart = ttk.Button(fila, text="Apri la cartella dei risultati", command=self.apri_cartella)
-            self.b_cambia = ttk.Button(fila, text="Cambia cartella…", command=self.cambia_cartella)
-            self.b_guida = ttk.Button(fila, text="Guida", command=self.guida)
-            for b in (self.b_pdf, self.b_cart, self.b_cambia, self.b_guida):
-                fila.aggiungi(b)
-            self.file_pulsanti = [fila]
+            self.b_ferma_suono = ttk.Button(r1, text="Ferma il suono", command=self.ferma_suono, state="disabled")
+            self.b_ferma_suono.pack(side="left", padx=(14, 0), pady=1)
+            r2 = ttk.Frame(basso)
+            r2.pack(fill="x")
+            self.b_pdf = ttk.Button(r2, text="Scheda PDF", command=self.apri_pdf, state="disabled")
+            self.b_cart = ttk.Button(r2, text="Cartella", command=self.apri_cartella)
+            self.b_aggiorna = ttk.Button(r2, text="Aggiorna catalogo", command=lambda: self.carica(True))
+            for b in (self.b_pdf, self.b_cart, self.b_aggiorna):
+                b.pack(side="left", padx=(0, 4), pady=1)
             piede = ttk.Frame(basso)
             piede.pack(fill="x")
             ttk.Label(piede, text=f"{M.FIRMA} – dati GWOSC", foreground="#666666").pack(side="right")
+            self.b_guida = ttk.Button(piede, text="Guida", command=self.guida)
+            self.b_guida.pack(side="right", padx=(4, 12), pady=1)
+            self.b_cambia = ttk.Button(piede, text="Cambia cartella…", command=self.cambia_cartella)
+            self.b_cambia.pack(side="right", padx=(4, 0), pady=1)
             self.l_cartella = EtichettaACapo(piede, text="")
             self.l_cartella.pack(side="left", fill="x", expand=True)
             self._aggiorna_cartella()
@@ -290,35 +257,20 @@ def crea_app(tk, ttk, tkfont):
             self.pannelli.add(dx, weight=3)
             self.pannelli.bind("<Configure>", self.sistema_divisione, add="+")
 
-            # --- sinistra: elenco degli eventi, opzioni, registro
+            # --- sinistra (griglia): filtri / elenco (si restringe) / informazioni / Analizza / registro (si restringe)
+            # con poco spazio si restringono solo l'elenco e il registro: «Analizza» non viene mai schiacciato
+            sx.columnconfigure(0, weight=1)
             filtri = ttk.Frame(sx)
-            filtri.pack(fill="x")
+            filtri.grid(row=0, column=0, sticky="ew")
             ttk.Label(filtri, text="Cerca:").pack(side="left")
             ttk.Entry(filtri, textvariable=self.cerca, width=12).pack(side="left", padx=(4, 8))
             self.c_tipo = ttk.Combobox(filtri, textvariable=self.tipo, values=list(TIPI), state="readonly", width=20)
             self.c_tipo.pack(side="left", fill="x", expand=True)
             self.c_tipo.bind("<<ComboboxSelected>>", lambda e: self._riempi_elenco())
-            # sotto l'elenco (impacchettati dal basso: restano visibili anche con poco spazio)
-            fr2 = ttk.Frame(sx)
-            fr2.pack(side="bottom", fill="both", pady=(4, 0))
-            self.registro = tk.Text(fr2, wrap="word", state="disabled", height=4)
-            sb2 = ttk.Scrollbar(fr2, command=self.registro.yview)
-            self.registro.configure(yscrollcommand=sb2.set)
-            sb2.pack(side="right", fill="y")
-            self.registro.pack(side="left", fill="both", expand=True)
-            riga = Fila(sx)
-            riga.pack(side="bottom", fill="x")
-            self.b_analizza = ttk.Button(riga, text="Analizza", command=self.avvia)
-            riga.aggiungi(self.b_analizza, 10)
-            riga.aggiungi(ttk.Checkbutton(riga, text="Alla cieca (tutte le masse)", variable=self.alla_cieca), 10)
-            self.b_aggiorna = ttk.Button(riga, text="Aggiorna catalogo", command=lambda: self.carica(True))
-            riga.aggiungi(self.b_aggiorna)
-            self.file_pulsanti.append(riga)
-            EtichettaACapo(sx, textvariable=self.info).pack(side="bottom", fill="x", pady=(4, 2))
             fr = ttk.Frame(sx)
-            fr.pack(fill="both", expand=True, pady=(4, 0))
+            fr.grid(row=1, column=0, sticky="nsew", pady=(4, 0))
             colonne = ("tipo", "mc", "dist", "snr", "cat")
-            self.albero = ttk.Treeview(fr, columns=colonne, show="tree headings", selectmode="browse", height=6)
+            self.albero = ttk.Treeview(fr, columns=colonne, show="tree headings", selectmode="browse", height=3)
             self.albero.heading("#0", text="Evento")
             self.intestazioni = {"#0": "Evento"}
             for c, t in zip(colonne, ("Tipo", "Massa di chirp", "Distanza (Mpc)", "SNR", "Catalogo")):
@@ -332,36 +284,53 @@ def crea_app(tk, ttk, tkfont):
             self.albero.pack(side="left", fill="both", expand=True)
             self.albero.bind("<<TreeviewSelect>>", lambda e: self._scelto())
             self.albero.bind("<Double-1>", lambda e: self.avvia())
+            EtichettaACapo(sx, textvariable=self.info).grid(row=2, column=0, sticky="ew", pady=(4, 2))
+            riga = ttk.Frame(sx)
+            riga.grid(row=3, column=0, sticky="ew")
+            self.b_analizza = ttk.Button(riga, text="Analizza", command=self.avvia)
+            self.b_analizza.pack(side="left", padx=(0, 10), pady=1)
+            ttk.Checkbutton(riga, text="Alla cieca (tutte le masse)", variable=self.alla_cieca).pack(side="left")
+            fr2 = ttk.Frame(sx)
+            fr2.grid(row=4, column=0, sticky="nsew", pady=(4, 0))
+            self.registro = tk.Text(fr2, wrap="word", state="disabled", height=2)
+            sb2 = ttk.Scrollbar(fr2, command=self.registro.yview)
+            self.registro.configure(yscrollcommand=sb2.set)
+            sb2.pack(side="right", fill="y")
+            self.registro.pack(side="left", fill="both", expand=True)
+            sx.rowconfigure(1, weight=3)
+            sx.rowconfigure(4, weight=1)
 
-            # --- destra: grafico
-            testa = Fila(dx)
-            testa.pack(fill="x")
-            testa.aggiungi(ttk.Label(testa, text="Grafico:"), 4)
-            self.c_grafico = ttk.Combobox(testa, textvariable=self.grafico, values=list(GRAFICI), state="readonly",
-                                          width=30)
-            testa.aggiungi(self.c_grafico, 14)
-            self.c_grafico.bind("<<ComboboxSelected>>", lambda e: self.mostra())
-            testa.aggiungi(ttk.Label(testa, text="Dimensione testo:"), 4)
+            # --- destra (griglia): scelta del grafico / grafico (si restringe) / aiuto / due righe di pulsanti
+            dx.columnconfigure(0, weight=1)
+            testa = ttk.Frame(dx)
+            testa.grid(row=0, column=0, sticky="ew")
             c_scala = ttk.Combobox(testa, textvariable=self.scala, values=SCALE, state="readonly", width=6)
-            testa.aggiungi(c_scala)
+            c_scala.pack(side="right")
+            ttk.Label(testa, text="Dimensione testo:").pack(side="right", padx=(10, 4))
             c_scala.bind("<<ComboboxSelected>>", lambda e: self.applica_scala())
-            self.file_pulsanti.append(testa)
+            ttk.Label(testa, text="Grafico:").pack(side="left", padx=(0, 4))
+            self.c_grafico = ttk.Combobox(testa, textvariable=self.grafico, values=list(GRAFICI), state="readonly",
+                                          width=20)
+            self.c_grafico.pack(side="left", fill="x", expand=True)
+            self.c_grafico.bind("<<ComboboxSelected>>", lambda e: self.mostra())
             self.figura = Figure(figsize=(8, 6), dpi=100)
             self.tela = FigureCanvasTkAgg(self.figura, master=dx)
             self.barra = NavigationToolbar2Tk(self.tela, dx, pack_toolbar=False)
             self.barra.update()
-            strumenti = Fila(dx)
-            strumenti.pack(side="bottom", fill="x", pady=(4, 0))
-            self.pulsanti_grafico = {}
-            for chiave, testo in (("home", "Vista iniziale"), ("back", "Indietro"), ("forward", "Avanti"),
-                                  ("pan", "Sposta"), ("zoom", "Ingrandisci"), ("save", "Salva immagine…")):
-                p = ttk.Button(strumenti, text=testo, command=lambda k=chiave: self._strumento(k))
-                strumenti.aggiungi(p, 4)
-                self.pulsanti_grafico[chiave] = p
-            self.file_pulsanti.append(strumenti)
+            self.tela.get_tk_widget().configure(width=300, height=150)
+            self.tela.get_tk_widget().grid(row=1, column=0, sticky="nsew", pady=(4, 0))
             self.l_strumento = EtichettaACapo(dx, text="")
-            self.l_strumento.pack(side="bottom", fill="x")
-            self.tela.get_tk_widget().pack(fill="both", expand=True)
+            self.l_strumento.grid(row=2, column=0, sticky="ew")
+            self.pulsanti_grafico = {}
+            for n, voci in enumerate(((("home", "Vista iniziale"), ("back", "Indietro"), ("forward", "Avanti")),
+                                      (("pan", "Sposta"), ("zoom", "Ingrandisci"), ("save", "Salva immagine…")))):
+                riga_s = ttk.Frame(dx)
+                riga_s.grid(row=3 + n, column=0, sticky="ew", pady=((4, 0) if n == 0 else 0))
+                for chiave, testo in voci:
+                    p = ttk.Button(riga_s, text=testo, command=lambda k=chiave: self._strumento(k))
+                    p.pack(side="left", padx=(0, 4), pady=1)
+                    self.pulsanti_grafico[chiave] = p
+            dx.rowconfigure(1, weight=1)
             self._figura_vuota()
 
         # ------------------------------------------------------------ catalogo
@@ -478,8 +447,7 @@ def crea_app(tk, ttk, tkfont):
             self._larghezze_colonne()
             self._w_pannelli = 0
             self.after(60, self.sistema_divisione)
-            for f in getattr(self, "file_pulsanti", []):
-                self.after(30, lambda f=f: f.disponi(forza=True))
+
             matplotlib.rcParams["font.size"] = 7.0
             dpi = 100.0 * s
             try:
@@ -960,8 +928,11 @@ def autotest(con_finestra=True):
                 app.update()
             controlla("pulsanti italiani al posto della barra di matplotlib", len(app.pulsanti_grafico) == 6
                       and not app.barra.winfo_ismapped())
-            # 1.1: i pulsanti in basso devono restare dentro la finestra anche se è bassa (nella 1.0 sparivano)
-            app.geometry("1280x720")
+            # i pulsanti devono restare dentro la finestra nella dimensione con cui si apre davvero
+            # (88 % × 86 % dello schermo; sul PC di Edoardo 1920×1080 → circa 1690×930)
+            sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+            gw, gh = int(sw * 0.88), int(sh * 0.86)
+            app.geometry(f"{gw}x{gh}+{int(sw * 0.04)}+{int(sh * 0.04)}")
             for _ in range(8):
                 app.update()
                 time.sleep(0.05)
@@ -979,8 +950,33 @@ def autotest(con_finestra=True):
                          + list(app.pulsanti_grafico.values())
                          if b.winfo_rooty() + b.winfo_height() > fondo + 1
                          or b.winfo_rootx() + b.winfo_width() > destra + 1 or b.winfo_height() < 5]
-                controlla("pulsanti «Ascolta», PDF e grafico visibili in una finestra 1280×720", not fuori,
+                controlla(f"pulsanti «Ascolta», PDF e grafico visibili nella finestra {gw}×{gh} (testo 150 %)", not fuori,
                           f"(fuori: {', '.join(fuori)})" if fuori else "")
+                coperti = []
+                for b in [app.b_analizza, app.pulsanti_grafico["home"]] + list(app.b_suoni.values())[:1]:
+                    x = b.winfo_rootx() + b.winfo_width() // 2
+                    y = b.winfo_rooty() + b.winfo_height() // 2
+                    sopra = app.winfo_containing(x, y)
+                    if sopra is not b and str(sopra) != str(b):
+                        coperti.append(f"{b.cget('text')} (sopra c'è {sopra}, gestore {b.winfo_manager()}, "
+                                       f"visibile {b.winfo_viewable()})")
+                controlla("primi pulsanti delle file non coperti (nella 1.1 «Analizza» e «Vista iniziale» sparivano)",
+                          not coperti, f"(coperti: {', '.join(coperti)})" if coperti else "")
+                app.scala.set("200 %")
+                app.applica_scala()
+                for _ in range(20):
+                    app.update()
+                    time.sleep(0.05)
+                fondo = app.winfo_rooty() + app.winfo_height()
+                destra = app.winfo_rootx() + app.winfo_width()
+                fuori2 = [b.cget("text") for b in list(app.b_suoni.values()) + [app.b_pdf, app.b_guida, app.b_analizza]
+                          + list(app.pulsanti_grafico.values())
+                          if b.winfo_rooty() + b.winfo_height() > fondo + 1 or b.winfo_rootx() + b.winfo_width() > destra + 1]
+                print(f"[info] con il testo al 200 %: " + ("tutti i pulsanti dentro la finestra" if not fuori2
+                      else "fuori: " + ", ".join(fuori2)), flush=True)
+                app.scala.set("150 %")
+                app.applica_scala()
+                app.update()
                 f = tkfont.nametofont("TkDefaultFont")
                 controlla("colonna «Evento» abbastanza larga", int(app.albero.column("#0", "width"))
                           >= f.measure("* GW190521_030229"))
